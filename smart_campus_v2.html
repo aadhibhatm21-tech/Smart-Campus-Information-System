@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Campus Information System</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg-base:       #050810;
+  --bg-1:          #080d1a;
+  --bg-2:          #0d1424;
+  --bg-glass:      rgba(13,20,36,0.6);
+  --bg-glass2:     rgba(20,30,55,0.5);
+  --border:        rgba(99,120,220,0.18);
+  --border-bright: rgba(99,120,220,0.4);
+  --glow-blue:     #4f7cff;
+  --glow-purple:   #9b5de5;
+  --glow-cyan:     #00d4ff;
+  --glow-green:    #00e5a0;
+  --glow-amber:    #ffb830;
+  --glow-red:      #ff5566;
+  --accent:        #4f7cff;
+  --accent-soft:   rgba(79,124,255,0.15);
+  --accent-glow:   rgba(79,124,255,0.35);
+  --text:          #e8eeff;
+  --text2:         #8899cc;
+  --text3:         #445577;
+  --mono:          'Geist Mono', monospace;
+  --sans:          'Outfit', sans-serif;
+  --r:             10px;
+  --r-lg:          16px;
+  --r-xl:          22px;
+  --transition:    all .2s cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg-base);color:var(--text);font-family:var(--sans);font-size:14px;overflow:hidden;}
+
+/* animated bg mesh */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,124,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 80% 80%, rgba(155,93,229,0.1) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 60% 30%, rgba(0,212,255,0.07) 0%, transparent 50%);
+  pointer-events:none;animation:meshMove 12s ease-in-out infinite alternate;
+}
+@keyframes meshMove{
+  0%{background-position:0% 0%,100% 100%,50% 30%;}
+  100%{background-position:5% 8%,95% 92%,55% 35%;}
+}
+
+/* noise overlay */
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;opacity:.025;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+#shell{display:flex;height:100vh;position:relative;z-index:1;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:230px;flex-shrink:0;
+  background:linear-gradient(180deg, rgba(10,16,32,0.95) 0%, rgba(8,12,26,0.98) 100%);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  backdrop-filter:blur(20px);
+  position:relative;overflow:hidden;
+}
+#sidebar::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--glow-blue),var(--glow-purple),transparent);
+  opacity:.8;
+}
+#sb-head{
+  padding:22px 18px 16px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.sb-logo{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.sb-logo-icon{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,var(--glow-blue),var(--glow-purple));
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  box-shadow:0 0 12px rgba(79,124,255,0.5);flex-shrink:0;
+}
+.sb-logo-text{font-size:11px;font-weight:600;color:var(--text);letter-spacing:.05em;line-height:1.3;}
+.sb-logo-text span{color:var(--text2);font-weight:400;font-size:10px;display:block;}
+.sb-tag{
+  display:inline-block;font-family:var(--mono);font-size:9px;
+  background:var(--accent-soft);color:var(--accent);border:1px solid rgba(79,124,255,0.3);
+  border-radius:99px;padding:2px 8px;letter-spacing:.06em;
+}
+
+#nav{flex:1;overflow-y:auto;padding:10px 0;}
+#nav::-webkit-scrollbar{width:3px;}
+#nav::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:99px;}
+
+.nav-section{padding:12px 18px 5px;font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;}
+
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 18px;cursor:pointer;
+  font-size:12.5px;font-weight:400;color:var(--text2);
+  border-left:2px solid transparent;
+  transition:var(--transition);position:relative;
+  overflow:hidden;
+}
+.nav-item::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--accent-soft),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.nav-item:hover{color:var(--text);border-left-color:rgba(79,124,255,0.4);}
+.nav-item:hover::before{opacity:1;}
+.nav-item.active{color:#fff;border-left-color:var(--accent);font-weight:500;}
+.nav-item.active::before{opacity:1;}
+.nav-item.active .ni-dot{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+
+.ni-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--text3);flex-shrink:0;
+  transition:var(--transition);
+}
+.ni-num{
+  margin-left:auto;font-family:var(--mono);font-size:9px;
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:5px;padding:1px 6px;color:var(--text3);
+  transition:var(--transition);
+}
+.nav-item.active .ni-num{background:var(--accent-soft);color:var(--accent);border-color:rgba(79,124,255,0.3);}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+
+#topbar{
+  padding:0 28px;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(8,13,26,0.8);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);flex-shrink:0;
+  position:relative;
+}
+#topbar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent-glow),transparent);
+  opacity:.5;
+}
+#tb-crumb{font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;align-items:center;gap:6px;}
+#tb-crumb span{color:var(--text2);}
+#tb-title{font-size:15px;font-weight:600;color:var(--text);margin-top:2px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-pill{
+  font-family:var(--mono);font-size:10px;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid rgba(79,124,255,.25);border-radius:99px;padding:3px 10px;
+}
+.tb-dot{width:8px;height:8px;border-radius:50%;background:var(--glow-green);box-shadow:0 0 8px var(--glow-green);}
+
+#content{flex:1;overflow-y:auto;padding:28px;background:transparent;}
+#content::-webkit-scrollbar{width:4px;}
+#content::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:99px;}
+
+/* ── PANELS ── */
+.panel{display:none;max-width:820px;}
+.panel.active{display:block;animation:slideUp .22s cubic-bezier(.4,0,.2,1);}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── TYPOGRAPHY ── */
+.sec-label{
+  font-family:var(--mono);font-size:9.5px;font-weight:500;
+  color:var(--text3);text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+.mt12{margin-top:12px;} .mt16{margin-top:16px;} .mt24{margin-top:24px;} .mt28{margin-top:28px;}
+
+/* ── GLASS CARD ── */
+.glass{
+  background:var(--bg-glass);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  backdrop-filter:blur(16px);
+  position:relative;overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 60%);
+  pointer-events:none;
+}
+
+/* ── FORM ── */
+.fg{display:grid;gap:14px;}
+.fg.c2{grid-template-columns:1fr 1fr;}
+.fg.c3{grid-template-columns:1fr 1fr 1fr;}
+.fg.c4{grid-template-columns:2fr 1fr 1fr 1fr;}
+
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.02em;}
+
+.field input,.field select,.field textarea{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  color:var(--text);
+  font-family:var(--sans);font-size:13px;
+  padding:9px 12px;
+  outline:none;transition:var(--transition);
+  -webkit-appearance:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent);
+  background:rgba(79,124,255,0.06);
+  box-shadow:0 0 0 3px rgba(79,124,255,0.12);
+}
+.field input::placeholder{color:var(--text3);}
+.field select option{background:#0d1424;}
+.field textarea{resize:vertical;min-height:70px;font-family:var(--mono);font-size:12px;}
+.hint{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px;}
+
+/* ── BUTTONS ── */
+.btn{
+  padding:9px 18px;font-size:13px;font-weight:500;
+  border-radius:var(--r);cursor:pointer;font-family:var(--sans);
+  transition:var(--transition);border:1px solid transparent;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#4f7cff,#7b5ea7);
+  color:#fff;border-color:rgba(79,124,255,.4);
+  box-shadow:0 2px 12px rgba(79,124,255,.25);
+}
+.btn-primary:hover{
+  background:linear-gradient(135deg,#6b93ff,#9b74c7);
+  box-shadow:0 4px 20px rgba(79,124,255,.4);transform:translateY(-1px);
+}
+.btn-ghost{
+  background:rgba(255,255,255,.04);color:var(--text2);
+  border-color:var(--border);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.08);color:var(--text);border-color:var(--border-bright);}
+.btn-danger{background:rgba(255,85,102,.1);color:var(--glow-red);border-color:rgba(255,85,102,.25);}
+.btn-danger:hover{background:rgba(255,85,102,.2);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* ── TERMINAL / OUTPUT ── */
+.terminal{
+  background:rgba(4,8,18,0.8);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:16px 18px;
+  font-family:var(--mono);font-size:12px;line-height:1.9;
+  white-space:pre-wrap;color:var(--text2);
+  min-height:90px;position:relative;overflow:hidden;
+}
+.terminal::before{
+  content:'● ● ●';position:absolute;top:10px;left:14px;
+  font-size:8px;color:var(--text3);letter-spacing:4px;
+}
+.terminal-inner{margin-top:20px;}
+.t-head{color:#7eb8ff;font-weight:500;}
+.t-key{color:var(--text3);}
+.t-val{color:var(--text);}
+.t-green{color:var(--glow-green);}
+.t-red{color:var(--glow-red);}
+.t-amber{color:var(--glow-amber);}
+.t-blue{color:#7eb8ff;}
+.t-dim{color:var(--text3);}
+.t-placeholder{color:var(--text3);font-style:italic;font-family:var(--sans);font-size:12px;}
+.t-folder{color:var(--glow-amber);}
+.t-py{color:#79b8ff;}
+.t-txt{color:var(--glow-green);}
+.t-doc{color:var(--text2);}
+.t-err{color:var(--glow-red);}
+.t-ok{color:var(--glow-green);}
+
+/* ── CODE BLOCK ── */
+.codeblock{
+  background:rgba(4,8,18,.9);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:16px 18px 16px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.9;
+  white-space:pre-wrap;color:var(--text2);
+  position:relative;overflow:hidden;
+}
+.codeblock::before{
+  content:'Python';position:absolute;top:10px;right:14px;
+  font-size:9px;color:var(--text3);letter-spacing:.08em;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:4px;padding:1px 7px;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  border:none;height:1px;margin:28px 0;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+}
+
+/* ── STATS ── */
+.stat-grid{display:grid;gap:12px;}
+.stat-grid.c3{grid-template-columns:repeat(3,1fr);}
+.stat-grid.c4{grid-template-columns:repeat(4,1fr);}
+
+.stat-card{
+  padding:14px 16px;border-radius:var(--r-lg);
+  background:var(--bg-glass2);border:1px solid var(--border);
+  position:relative;overflow:hidden;transition:var(--transition);
+}
+.stat-card:hover{border-color:var(--border-bright);transform:translateY(-2px);}
+.stat-card::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--glow-blue),var(--glow-purple));
+  opacity:.4;
+}
+.stat-label{font-size:9.5px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.stat-value{font-size:24px;font-weight:700;color:var(--text);font-family:var(--mono);line-height:1;}
+.stat-value.sm{font-size:15px;line-height:1.3;}
+
+/* ── TABLE ── */
+.tbl-wrap{
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;background:rgba(8,13,26,.5);
+}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{
+  padding:10px 14px;text-align:left;
+  font-size:9.5px;font-weight:600;font-family:var(--mono);
+  color:var(--text3);text-transform:uppercase;letter-spacing:.1em;
+  background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);
+}
+td{padding:10px 14px;border-bottom:1px solid rgba(99,120,220,.08);color:var(--text2);transition:var(--transition);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(79,124,255,.05);color:var(--text);}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;padding:3px 9px;
+  border-radius:99px;font-size:11px;font-weight:600;font-family:var(--mono);
+  border:1px solid transparent;
+}
+.grade-A{background:rgba(0,229,160,.12);color:#00e5a0;border-color:rgba(0,229,160,.25);}
+.grade-B{background:rgba(79,124,255,.12);color:#79b8ff;border-color:rgba(79,124,255,.25);}
+.grade-C{background:rgba(255,184,48,.12);color:#ffb830;border-color:rgba(255,184,48,.25);}
+.grade-D{background:rgba(255,150,50,.12);color:#ff9a40;border-color:rgba(255,150,50,.25);}
+.grade-F{background:rgba(255,85,102,.12);color:#ff5566;border-color:rgba(255,85,102,.25);}
+.badge-green{background:rgba(0,229,160,.12);color:#00e5a0;border-color:rgba(0,229,160,.25);}
+.badge-blue{background:rgba(79,124,255,.12);color:#79b8ff;border-color:rgba(79,124,255,.25);}
+.badge-amber{background:rgba(255,184,48,.12);color:#ffb830;border-color:rgba(255,184,48,.25);}
+.badge-purple{background:rgba(155,93,229,.12);color:#c084fc;border-color:rgba(155,93,229,.25);}
+.badge-red{background:rgba(255,85,102,.12);color:#ff5566;border-color:rgba(255,85,102,.25);}
+
+/* ── PILLS ── */
+.pill-set{display:flex;flex-wrap:wrap;gap:6px;}
+.pill{
+  background:rgba(79,124,255,.1);color:#79b8ff;
+  border:1px solid rgba(79,124,255,.2);
+  border-radius:99px;padding:3px 10px;font-size:11.5px;font-family:var(--mono);
+}
+.pill.green{background:rgba(0,229,160,.1);color:#00e5a0;border-color:rgba(0,229,160,.2);}
+.pill.amber{background:rgba(255,184,48,.1);color:#ffb830;border-color:rgba(255,184,48,.2);}
+
+/* ── CHIPS (courses) ── */
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:99px;padding:5px 12px;font-size:12px;color:var(--text2);
+  transition:var(--transition);
+}
+.chip:hover{border-color:var(--border-bright);color:var(--text);}
+.chip-credits{font-family:var(--mono);font-size:10px;background:rgba(79,124,255,.15);color:var(--accent);border-radius:99px;padding:1px 7px;}
+.chip-remove{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;line-height:1;padding:0 2px;transition:color .15s;}
+.chip-remove:hover{color:var(--glow-red);}
+
+/* ── BAR CHART ── */
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.bar-label{font-size:11.5px;color:var(--text2);width:80px;text-align:right;flex-shrink:0;font-family:var(--mono);}
+.bar-track{flex:1;height:22px;background:rgba(255,255,255,.04);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);position:relative;}
+.bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:rgba(255,255,255,.12);border-radius:99px;}
+.bar-val{font-size:12px;font-weight:600;width:34px;color:var(--text);font-family:var(--mono);}
+
+/* ── SORT VIZ ── */
+.sort-viz{display:flex;align-items:flex-end;gap:5px;height:64px;padding:6px 0;}
+.sort-bar{
+  flex:1;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,rgba(79,124,255,.3),rgba(79,124,255,.1));
+  border:1px solid rgba(79,124,255,.35);
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:2px;transition:all .35s cubic-bezier(.4,0,.2,1);
+}
+.sort-bar span{font-size:9px;font-family:var(--mono);color:rgba(79,124,255,.9);}
+.sort-bar.highlight{
+  background:linear-gradient(180deg,rgba(0,229,160,.35),rgba(0,229,160,.1));
+  border-color:rgba(0,229,160,.5);box-shadow:0 0 10px rgba(0,229,160,.2);
+}
+.sort-bar.highlight span{color:#00e5a0;}
+
+/* ── FEE TABLE ── */
+.fee-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);}
+.fee-row:last-child{border-bottom:none;color:var(--text);font-weight:600;font-size:15px;}
+.fee-row span:last-child{font-family:var(--mono);}
+
+/* ── EVENTS ── */
+.event-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.event-card{background:var(--bg-glass2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;transition:var(--transition);}
+.event-card:hover{border-color:var(--border-bright);}
+.event-card h4{font-size:9.5px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+
+/* ── MESSAGES ── */
+.msg{font-size:11.5px;padding:8px 13px;border-radius:var(--r);margin-top:10px;font-family:var(--mono);border:1px solid transparent;}
+.msg-ok{background:rgba(0,229,160,.08);color:#00e5a0;border-color:rgba(0,229,160,.2);}
+.msg-err{background:rgba(255,85,102,.08);color:#ff5566;border-color:rgba(255,85,102,.2);}
+
+/* ── RECORD INPUT ── */
+.record-row{display:grid;grid-template-columns:2fr 1fr 2fr;gap:10px;align-items:end;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:99px;}
+
+/* ── FOLDER SELECT ── */
+#l7-file-folder{
+  width:120px;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);padding:9px 10px;
+  font-family:var(--sans);font-size:13px;outline:none;
+  transition:var(--transition);-webkit-appearance:none;
+}
+#l7-file-folder:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.12);}
+#l7-fname{
+  flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);padding:9px 12px;
+  font-size:13px;font-family:var(--sans);outline:none;
+  transition:var(--transition);
+}
+#l7-fname:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.12);}
+#l7-fname::placeholder{color:var(--text3);}
+
+/* ── PERF input row ── */
+.perf-input-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;}
+
+@media(max-width:680px){
+  #sidebar{width:50px;}
+  .nav-item span:not(.ni-dot){display:none;}
+  .sb-logo-text,#sb-head .sb-tag{display:none;}
+  .fg.c2,.fg.c3,.fg.c4{grid-template-columns:1fr;}
+  .stat-grid.c3,.stat-grid.c4{grid-template-columns:1fr 1fr;}
+  .event-grid{grid-template-columns:1fr;}
+  .perf-input-row{grid-template-columns:1fr 1fr;}
+  .record-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <div id="sb-head">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">🎓</div>
+      <div class="sb-logo-text">Smart Campus<span>Information System</span></div>
+    </div>
+    <span class="sb-tag">DSCE · Python Lab</span>
+  </div>
+  <div id="nav">
+    <div class="nav-section">Modules</div>
+    <div class="nav-item active" onclick="go('p1',this,'Student Registration & Grade Evaluation','Lab 1 · if / elif / else')">
+      <div class="ni-dot"></div><span>Registration</span><span class="ni-num">L1</span>
+    </div>
+    <div class="nav-item" onclick="go('p2',this,'Course Enrollment Management','Lab 2 · loops, break & continue')">
+      <div class="ni-dot"></div><span>Enrollment</span><span class="ni-num">L2</span>
+    </div>
+    <div class="nav-item" onclick="go('p3',this,'Student Record Management','Lab 3 · lists, dicts & sets')">
+      <div class="ni-dot"></div><span>Records</span><span class="ni-num">L3</span>
+    </div>
+    <div class="nav-item" onclick="go('p4',this,'Search & Sort Student IDs','Lab 4 · Bubble, Selection, Linear, Binary')">
+      <div class="ni-dot"></div><span>Search & Sort</span><span class="ni-num">L4</span>
+    </div>
+    <div class="nav-item" onclick="go('p5',this,'Fee Calculation','Lab 5 · functions & default params')">
+      <div class="ni-dot"></div><span>Fee Calc</span><span class="ni-num">L5</span>
+    </div>
+    <div class="nav-item" onclick="go('p6',this,'File-based Academic Records','Lab 6 · file read / write')">
+      <div class="ni-dot"></div><span>File Records</span><span class="ni-num">L6</span>
+    </div>
+    <div class="nav-item" onclick="go('p7',this,'Directory Scanner','Lab 7 · os module & exceptions')">
+      <div class="ni-dot"></div><span>Dir Scanner</span><span class="ni-num">L7</span>
+    </div>
+    <div class="nav-item" onclick="go('p8',this,'Performance Analytics','Lab 8 · NumPy / Pandas style')">
+      <div class="ni-dot"></div><span>Analytics</span><span class="ni-num">L8</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+  <div id="topbar">
+    <div>
+      <div id="tb-crumb">Smart Campus <span>›</span> <span id="tb-lab">Lab 1</span></div>
+      <div id="tb-title">Student Registration & Grade Evaluation</div>
+    </div>
+    <div class="tb-right">
+      <span id="tb-pill" class="tb-pill">if / elif / else</span>
+      <div class="tb-dot"></div>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ═══ LAB 1 ═══ -->
+    <div class="panel active" id="p1">
+      <div class="sec-label">Student details</div>
+      <div class="fg c2">
+        <div class="field"><label>Student name</label><input id="l1-name" placeholder="e.g. Priya"/></div>
+        <div class="field"><label>Exam score (0 – 100)</label><input id="l1-score" type="number" min="0" max="100" placeholder="e.g. 82"/></div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="runLab1()">▶ Evaluate Grade</button>
+        <button class="btn btn-ghost" onclick="clearLab1()">Clear</button>
+      </div>
+      <div class="mt24 sec-label">Output</div>
+      <div class="terminal"><div class="terminal-inner" id="l1-out"><span class="t-placeholder">Enter name and score, then click Evaluate Grade.</span></div></div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 1</div>
+      <div class="codeblock"><span class="t-head"># Student Registration and Grade Evaluation</span>
+student_name = input(<span class="t-green">"Enter student name: "</span>)
+score = float(input(<span class="t-green">"Enter exam score (0-100): "</span>))
+
+<span class="t-blue">if</span> score >= 90 <span class="t-blue">and</span> score <= 100:
+    grade = <span class="t-green">"A"</span>; remark = <span class="t-green">"Excellent"</span>
+<span class="t-blue">elif</span> score >= 75:
+    grade = <span class="t-green">"B"</span>; remark = <span class="t-green">"Very Good"</span>
+<span class="t-blue">elif</span> score >= 60:
+    grade = <span class="t-green">"C"</span>; remark = <span class="t-green">"Good"</span>
+<span class="t-blue">elif</span> score >= 40:
+    grade = <span class="t-green">"D"</span>; remark = <span class="t-green">"Average"</span>
+<span class="t-blue">else</span>:
+    grade = <span class="t-green">"F"</span>; remark = <span class="t-green">"Needs Improvement"</span>
+
+print(<span class="t-green">"Name:"</span>, student_name)
+print(<span class="t-green">"Grade:"</span>, grade)
+print(<span class="t-green">"Remark:"</span>, remark)</div>
+    </div>
+
+    <!-- ═══ LAB 2 ═══ -->
+    <div class="panel" id="p2">
+      <div class="sec-label">Add a course (max 5)</div>
+      <div class="fg c2">
+        <div class="field"><label>Course name</label><input id="l2-name" placeholder="e.g. Mathematics" onkeydown="if(event.key==='Enter')addCourse()"/></div>
+        <div class="field"><label>Credits (positive integer)</label><input id="l2-credits" type="number" min="1" placeholder="e.g. 4" onkeydown="if(event.key==='Enter')addCourse()"/></div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="addCourse()">+ Add Course</button>
+        <button class="btn btn-ghost" onclick="resetCourses()">Reset All</button>
+      </div>
+      <div id="l2-msg"></div>
+      <div class="mt24 sec-label">Enrolled courses</div>
+      <div class="chip-list" id="l2-chips"><span style="color:var(--text3);font-size:12px;">No courses yet.</span></div>
+      <div class="mt24 sec-label">Enrollment report</div>
+      <div class="terminal"><div class="terminal-inner" id="l2-out"><span class="t-placeholder">Add courses to see the report.</span></div></div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 2</div>
+      <div class="codeblock"><span class="t-head"># Course Enrollment Management System</span>
+courses = []; max_courses = 5
+<span class="t-blue">while True</span>:
+    <span class="t-blue">if</span> len(courses) >= max_courses: <span class="t-blue">break</span>
+    course_name = input(<span class="t-green">"Course name: "</span>)
+    <span class="t-blue">if</span> course_name.lower() == <span class="t-green">"done"</span>: <span class="t-blue">break</span>
+    credits = input(<span class="t-green">"Credits: "</span>)
+    <span class="t-blue">if not</span> credits.isdigit(): <span class="t-blue">continue</span>  <span class="t-dim"># skip invalid</span>
+    credits = int(credits)
+    <span class="t-blue">if</span> credits <= 0: <span class="t-blue">continue</span>  <span class="t-dim"># skip negatives</span>
+    courses.append((course_name, credits))</div>
+    </div>
+
+    <!-- ═══ LAB 3 ═══ -->
+    <div class="panel" id="p3">
+      <div class="sec-label">Add student record</div>
+      <div class="record-row">
+        <div class="field"><label>Student name</label><input id="l3-name" placeholder="e.g. Kiran"/></div>
+        <div class="field"><label>Age</label><input id="l3-age" type="number" min="15" max="40" placeholder="21"/></div>
+        <div class="field">
+          <label>Grades (comma-separated)</label>
+          <input id="l3-grades" placeholder="e.g. 85, 90, 78"/>
+          <span class="hint">Subject marks separated by commas</span>
+        </div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="addStudent()">+ Add Student</button>
+        <button class="btn btn-ghost" onclick="resetStudents()">Reset</button>
+      </div>
+      <div id="l3-msg"></div>
+      <div class="mt24 sec-label">Student records (list of dicts)</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>#</th><th>Name</th><th>Age</th><th>Grades</th><th>Average</th><th></th></tr></thead>
+        <tbody id="l3-tbody"></tbody></table>
+      </div>
+      <div class="mt24 sec-label">Campus event participation — set operations</div>
+      <div class="fg c2">
+        <div class="field"><label>Event A participants</label><input id="l3-evA" value="Priya, Rahul, Anita, Kiran"/></div>
+        <div class="field"><label>Event B participants</label><input id="l3-evB" value="Rahul, Anita, Sneha"/></div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="analyzeEvents()">▶ Analyze Events</button>
+      </div>
+      <div class="event-grid" id="l3-events"></div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 3</div>
+      <div class="codeblock"><span class="t-head"># Student Record Data Management</span>
+students = []
+students.append({<span class="t-green">"name"</span>: <span class="t-green">"Priya"</span>, <span class="t-green">"age"</span>: 20, <span class="t-green">"grades"</span>: [85, 90, 78]})
+event_A = {<span class="t-green">"Priya"</span>, <span class="t-green">"Rahul"</span>, <span class="t-green">"Anita"</span>, <span class="t-green">"Kiran"</span>}
+event_B = {<span class="t-green">"Rahul"</span>, <span class="t-green">"Anita"</span>, <span class="t-green">"Sneha"</span>}
+common = event_A &amp; event_B  <span class="t-dim"># intersection</span>
+all_p  = event_A | event_B  <span class="t-dim"># union</span>
+only_A = event_A - event_B  <span class="t-dim"># difference</span></div>
+    </div>
+
+    <!-- ═══ LAB 4 ═══ -->
+    <div class="panel" id="p4">
+      <div class="sec-label">IDs & algorithm</div>
+      <div class="fg c2">
+        <div class="field"><label>Student IDs (comma-separated)</label><input id="l4-ids" value="105, 102, 110, 108, 101, 115"/></div>
+        <div class="field"><label>Sort algorithm</label>
+          <select id="l4-algo"><option value="bubble">Bubble Sort</option><option value="selection">Selection Sort</option><option value="both">Show both</option></select>
+        </div>
+      </div>
+      <div class="fg c2 mt12">
+        <div class="field"><label>Target ID to search</label><input id="l4-target" type="number" placeholder="e.g. 108"/></div>
+        <div class="field"><label>Search algorithm</label>
+          <select id="l4-search"><option value="both">Both (Linear + Binary)</option><option value="linear">Linear Search only</option><option value="binary">Binary Search only</option></select>
+        </div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="runLab4()">▶ Sort & Search</button>
+        <button class="btn btn-ghost" onclick="clearLab4()">Clear</button>
+      </div>
+      <div class="mt24 sec-label">Visualisation</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;" id="l4-viz"></div>
+      <div class="mt24 sec-label">Output</div>
+      <div class="terminal"><div class="terminal-inner" id="l4-out"><span class="t-placeholder">Enter IDs and click Sort & Search.</span></div></div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 4</div>
+      <div class="codeblock"><span class="t-head"># Bubble Sort</span>
+<span class="t-blue">for</span> i <span class="t-blue">in</span> range(n):
+    <span class="t-blue">for</span> j <span class="t-blue">in</span> range(0, n-i-1):
+        <span class="t-blue">if</span> a[j] > a[j+1]: a[j], a[j+1] = a[j+1], a[j]
+
+<span class="t-head"># Binary Search</span>
+lo, hi = 0, len(arr)-1
+<span class="t-blue">while</span> lo <= hi:
+    mid = (lo + hi) // 2
+    <span class="t-blue">if</span> arr[mid] == target: <span class="t-blue">break</span>
+    <span class="t-blue">elif</span> arr[mid] &lt; target: lo = mid + 1
+    <span class="t-blue">else</span>: hi = mid - 1</div>
+    </div>
+
+    <!-- ═══ LAB 5 ═══ -->
+    <div class="panel" id="p5">
+      <div class="sec-label">Student fee details</div>
+      <div class="fg c3">
+        <div class="field"><label>Student name</label><input id="l5-sname" placeholder="e.g. Arjun"/></div>
+        <div class="field"><label>Tuition fee (₹)</label><input id="l5-tuition" type="number" min="0" value="50000"/></div>
+        <div class="field"><label>Hostel fee (₹) — optional</label><input id="l5-hostel" type="number" min="0" placeholder="0"/></div>
+      </div>
+      <div class="fg c2 mt12" style="max-width:480px;">
+        <div class="field"><label>Transportation fee (₹) — optional</label><input id="l5-transport" type="number" min="0" placeholder="0"/></div>
+        <div class="field"><label>Scholarship deduction (₹) — optional</label><input id="l5-scholar" type="number" min="0" placeholder="0"/></div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="runLab5()">▶ Calculate Fee</button>
+        <button class="btn btn-ghost" onclick="clearFee()">Clear</button>
+      </div>
+      <div class="mt24 sec-label">Fee breakdown</div>
+      <div id="l5-out" class="glass" style="display:none;padding:18px 20px;"></div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 5</div>
+      <div class="codeblock"><span class="t-head"># Fee Calculation using Functions</span>
+<span class="t-blue">def</span> calculate_fee(tuition_fee, hostel_fee=0, transportation_fee=0):
+    total_fee = tuition_fee + hostel_fee + transportation_fee
+    <span class="t-blue">return</span> total_fee
+
+total1 = calculate_fee(50000)
+total2 = calculate_fee(50000, hostel_fee=30000)
+total3 = calculate_fee(50000, hostel_fee=30000, transportation_fee=10000)</div>
+    </div>
+
+    <!-- ═══ LAB 6 ═══ -->
+    <div class="panel" id="p6">
+      <div class="sec-label">Write record to file</div>
+      <div class="fg c3">
+        <div class="field"><label>Student ID</label><input id="l6-id" placeholder="e.g. 105"/></div>
+        <div class="field"><label>Name</label><input id="l6-name" placeholder="e.g. Sneha"/></div>
+        <div class="field"><label>Marks (0–100)</label><input id="l6-marks" type="number" min="0" max="100" placeholder="e.g. 88"/></div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-primary" onclick="addFileRecord()">+ Write to File</button>
+        <button class="btn btn-ghost" onclick="readFile()">📂 Read File</button>
+        <button class="btn btn-ghost" onclick="generateReport()">📊 Generate Report</button>
+        <button class="btn btn-danger btn-sm" onclick="clearFile()">Clear File</button>
+      </div>
+      <div id="l6-msg"></div>
+      <div class="mt24 sec-label">Simulated file — student_records.txt</div>
+      <div class="terminal"><div class="terminal-inner" id="l6-file"><span class="t-placeholder">Click "Write to File" to add records.</span></div></div>
+      <div id="l6-report" style="display:none;">
+        <div class="mt24 sec-label">Generated report</div>
+        <div class="stat-grid c3" id="l6-stats"></div>
+        <div class="mt16 tbl-wrap">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Marks</th><th>Grade</th></tr></thead>
+          <tbody id="l6-tbody"></tbody></table>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 6</div>
+      <div class="codeblock"><span class="t-head"># File Handling for Academic Records</span>
+<span class="t-blue">with</span> open(<span class="t-green">"student_records.txt"</span>, <span class="t-green">"w"</span>) <span class="t-blue">as</span> file:
+    file.write(<span class="t-green">"ID,Name,Marks\n"</span>)
+    file.write(<span class="t-green">"101,Arjun,85\n"</span>)
+
+<span class="t-blue">with</span> open(<span class="t-green">"student_records.txt"</span>, <span class="t-green">"r"</span>) <span class="t-blue">as</span> file:
+    records = file.readlines()
+<span class="t-blue">for</span> record <span class="t-blue">in</span> records[1:]:
+    parts = record.strip().split(<span class="t-green">","</span>)
+    marks = int(parts[2])</div>
+    </div>
+
+    <!-- ═══ LAB 7 ═══ -->
+    <div class="panel" id="p7">
+      <div class="sec-label">Build virtual directory</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6;">Add folders and files to build a virtual <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;">Projects/</code> directory, then scan it like <code style="font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;">os.walk()</code>.</p>
+      <div class="fg c2">
+        <div class="field"><label>Add folder (inside Projects/)</label><input id="l7-folder" placeholder="e.g. Student3" onkeydown="if(event.key==='Enter')addFolder()"/></div>
+        <div class="field">
+          <label>Add file to folder</label>
+          <div style="display:flex;gap:8px;">
+            <select id="l7-file-folder"></select>
+            <input id="l7-fname" placeholder="e.g. code.py" onkeydown="if(event.key==='Enter')addFile()"/>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row mt16">
+        <button class="btn btn-ghost btn-sm" onclick="addFolder()">+ Folder</button>
+        <button class="btn btn-ghost btn-sm" onclick="addFile()">+ File</button>
+        <button class="btn btn-primary" onclick="runLab7()">▶ Scan Directory</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetDir()">Reset</button>
+      </div>
+      <div id="l7-msg"></div>
+      <div class="mt24 sec-label">Scan output</div>
+      <div class="terminal"><div class="terminal-inner" id="l7-out"><span class="t-placeholder">Add folders/files then click Scan Directory.</span></div></div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 7</div>
+      <div class="codeblock"><span class="t-head"># Directory Scanning with Exception Handling</span>
+<span class="t-blue">import</span> os
+<span class="t-blue">class</span> MissingFileOrFolderError(Exception): <span class="t-blue">pass</span>
+<span class="t-blue">def</span> scan_directory(path):
+    <span class="t-blue">try</span>:
+        <span class="t-blue">if not</span> os.path.exists(path):
+            <span class="t-blue">raise</span> FileNotFoundError(f<span class="t-green">"Invalid: {path}"</span>)
+        <span class="t-blue">for</span> root, dirs, files <span class="t-blue">in</span> os.walk(path):
+            print(os.path.basename(root) + <span class="t-green">"/"</span>)
+            <span class="t-blue">for</span> f <span class="t-blue">in</span> files: print(<span class="t-green">"    "</span> + f)
+            <span class="t-blue">if not</span> files <span class="t-blue">and not</span> dirs:
+                <span class="t-blue">raise</span> MissingFileOrFolderError(f<span class="t-green">"Empty: {root}"</span>)
+    <span class="t-blue">except</span> MissingFileOrFolderError <span class="t-blue">as</span> e: print(f<span class="t-green">"Custom Error: {e}"</span>)</div>
+    </div>
+
+    <!-- ═══ LAB 8 ═══ -->
+    <div class="panel" id="p8">
+      <div class="sec-label">Add student performance data</div>
+      <div class="perf-input-row">
+        <div class="field"><label>Student name</label><input id="l8-name" placeholder="e.g. Arjun"/></div>
+        <div class="field"><label>Math</label><input id="l8-math" type="number" min="0" max="100" placeholder="0–100"/></div>
+        <div class="field"><label>Science</label><input id="l8-sci" type="number" min="0" max="100" placeholder="0–100"/></div>
+        <div class="field"><label>English</label><input id="l8-eng" type="number" min="0" max="100" placeholder="0–100"/></div>
+        <div class="field"><label>&nbsp;</label><button class="btn btn-primary" onclick="addPerf()">+ Add</button></div>
+      </div>
+      <div id="l8-msg"></div>
+      <div class="btn-row mt16">
+        <button class="btn btn-ghost" onclick="loadSamplePerf()">Load sample data</button>
+        <button class="btn btn-ghost" onclick="resetPerf()">Reset</button>
+        <button class="btn btn-primary" onclick="analyzePerf()">▶ Analyze & Chart</button>
+      </div>
+      <div class="mt24 sec-label">Performance table</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Name</th><th>Math</th><th>Science</th><th>English</th><th>Average</th><th></th></tr></thead>
+        <tbody id="l8-tbody"></tbody></table>
+      </div>
+      <div id="l8-stats-wrap" style="display:none;">
+        <div class="mt24 sec-label">Statistical summary (NumPy style)</div>
+        <div class="stat-grid c4" id="l8-stats"></div>
+      </div>
+      <div id="l8-chart-wrap" style="display:none;">
+        <div class="mt24 sec-label">Average scores per subject</div>
+        <div id="l8-chart"></div>
+      </div>
+      <div id="l8-top-wrap" style="display:none;">
+        <div class="mt24 sec-label">Subject analysis & top performers</div>
+        <div id="l8-top"></div>
+      </div>
+      <hr class="divider"/>
+      <div class="sec-label">Python source — Lab 8</div>
+      <div class="codeblock"><span class="t-head"># Performance Analytics — NumPy + Pandas + Matplotlib</span>
+<span class="t-blue">import</span> numpy <span class="t-blue">as</span> np
+<span class="t-blue">import</span> pandas <span class="t-blue">as</span> pd
+<span class="t-blue">import</span> matplotlib.pyplot <span class="t-blue">as</span> plt
+
+df = pd.read_csv(<span class="t-green">"student_performance.csv"</span>)
+scores = df[[<span class="t-green">"Math"</span>, <span class="t-green">"Science"</span>, <span class="t-green">"English"</span>]].to_numpy()
+mean_scores   = np.mean(scores, axis=0)
+median_scores = np.median(scores, axis=0)
+std_dev       = np.std(scores, axis=0)
+top_math = df.loc[df[<span class="t-green">"Math"</span>].idxmax(), <span class="t-green">"Name"</span>]
+plt.bar([<span class="t-green">"Math"</span>,<span class="t-green">"Science"</span>,<span class="t-green">"English"</span>], mean_scores)
+plt.show()</div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ── NAV ──────────────────────────────────────────────────────────
+function go(pid, el, title, sub) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(pid).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('tb-title').textContent = title;
+  document.getElementById('tb-pill').textContent = sub;
+  document.getElementById('tb-lab').textContent = 'Lab ' + el.querySelector('.ni-num').textContent.replace('L','');
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function gradeFor(s){
+  if(s>=90)return{g:'A',r:'Excellent',cls:'grade-A'};
+  if(s>=75)return{g:'B',r:'Very Good',cls:'grade-B'};
+  if(s>=60)return{g:'C',r:'Good',cls:'grade-C'};
+  if(s>=40)return{g:'D',r:'Average',cls:'grade-D'};
+  return{g:'F',r:'Needs Improvement',cls:'grade-F'};
+}
+function showMsg(id,txt,type='ok'){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="msg msg-${type}">${txt}</div>`;
+  setTimeout(()=>el.innerHTML='',3200);
+}
+function fmtINR(n){return'₹'+n.toLocaleString('en-IN');}
+function mean(a){return a.reduce((s,v)=>s+v,0)/a.length;}
+function std(a){const m=mean(a);return Math.sqrt(a.map(x=>(x-m)**2).reduce((s,v)=>s+v,0)/a.length);}
+function median(a){const s=[...a].sort((x,y)=>x-y);const m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+
+// ── LAB 1 ────────────────────────────────────────────────────────
+function runLab1(){
+  const name=(document.getElementById('l1-name').value||'').trim();
+  const score=parseFloat(document.getElementById('l1-score').value);
+  const out=document.getElementById('l1-out');
+  if(!name){out.innerHTML='<span class="t-red">⚠ Student name cannot be empty.</span>';return;}
+  if(isNaN(score)||score<0||score>100){out.innerHTML='<span class="t-red">⚠ Score must be between 0 and 100.</span>';return;}
+  const{g,r,cls}=gradeFor(score);
+  out.innerHTML=`<span class="t-head">--- Student Report ---</span>
+<span class="t-key">Name  : </span><span class="t-val">${name}</span>
+<span class="t-key">Score : </span><span class="t-val">${score}</span>
+<span class="t-key">Grade : </span><span class="badge ${cls}" style="vertical-align:middle;">${g}</span>
+<span class="t-key">Remark: </span><span class="t-green">${r}</span>`;
+}
+function clearLab1(){
+  document.getElementById('l1-name').value='';
+  document.getElementById('l1-score').value='';
+  document.getElementById('l1-out').innerHTML='<span class="t-placeholder">Enter name and score, then click Evaluate Grade.</span>';
+}
+
+// ── LAB 2 ────────────────────────────────────────────────────────
+let courses=[];
+function addCourse(){
+  const name=(document.getElementById('l2-name').value||'').trim();
+  const cr=parseInt(document.getElementById('l2-credits').value);
+  if(courses.length>=5){showMsg('l2-msg','Maximum course limit (5) reached!','err');return;}
+  if(!name){showMsg('l2-msg','Course name cannot be empty.','err');return;}
+  if(isNaN(cr)||cr<=0){showMsg('l2-msg','Credits must be a positive integer — skipping!','err');return;}
+  courses.push({name,credits:cr});
+  document.getElementById('l2-name').value='';
+  document.getElementById('l2-credits').value='';
+  renderCourses();
+  showMsg('l2-msg',`"${name}" (${cr} cr) added.`);
+}
+function removeCourse(i){courses.splice(i,1);renderCourses();}
+function resetCourses(){courses=[];renderCourses();}
+function renderCourses(){
+  const chips=document.getElementById('l2-chips');
+  const out=document.getElementById('l2-out');
+  if(!courses.length){
+    chips.innerHTML='<span style="color:var(--text3);font-size:12px;">No courses yet.</span>';
+    out.innerHTML='<span class="t-placeholder">Add courses to see the report.</span>';return;
+  }
+  chips.innerHTML=courses.map((c,i)=>`<div class="chip">${c.name}<span class="chip-credits">${c.credits} cr</span><button class="chip-remove" onclick="removeCourse(${i})">✕</button></div>`).join('');
+  const total=courses.reduce((a,c)=>a+c.credits,0);
+  out.innerHTML=`<span class="t-head">=== Enrollment Report ===</span>
+${courses.map(c=>`<span class="t-key">Course: </span><span class="t-val">${c.name.padEnd(20)}</span>  <span class="t-key">Credits: </span><span class="t-green">${c.credits}</span>`).join('\n')}
+<span class="t-dim">────────────────────────────</span>
+<span class="t-key">Total courses : </span><span class="t-val">${courses.length} / 5</span>
+<span class="t-key">Total credits : </span><span class="t-val">${total}</span>`;
+}
+
+// ── LAB 3 ────────────────────────────────────────────────────────
+let students=[];
+function addStudent(){
+  const name=(document.getElementById('l3-name').value||'').trim();
+  const age=parseInt(document.getElementById('l3-age').value);
+  const gs=(document.getElementById('l3-grades').value||'').trim();
+  if(!name){showMsg('l3-msg','Name required.','err');return;}
+  if(isNaN(age)||age<10||age>60){showMsg('l3-msg','Enter a valid age.','err');return;}
+  const grades=gs.split(',').map(g=>parseFloat(g.trim())).filter(g=>!isNaN(g));
+  if(!grades.length){showMsg('l3-msg','Enter at least one grade.','err');return;}
+  students.push({name,age,grades});
+  document.getElementById('l3-name').value='';
+  document.getElementById('l3-age').value='';
+  document.getElementById('l3-grades').value='';
+  renderStudents();
+  showMsg('l3-msg',`${name} added.`);
+}
+function removeStudent(i){students.splice(i,1);renderStudents();}
+function resetStudents(){students=[];renderStudents();}
+function renderStudents(){
+  const tb=document.getElementById('l3-tbody');
+  if(!students.length){tb.innerHTML='<tr><td colspan="6" style="color:var(--text3);text-align:center;padding:20px;">No records yet.</td></tr>';return;}
+  tb.innerHTML=students.map((s,i)=>{
+    const avg=(s.grades.reduce((a,b)=>a+b,0)/s.grades.length).toFixed(1);
+    return`<tr><td style="color:var(--text3);font-family:var(--mono)">${i+1}</td><td style="color:var(--text);font-weight:500">${s.name}</td><td>${s.age}</td><td style="font-family:var(--mono);font-size:12px">${s.grades.join(', ')}</td><td><span class="badge badge-blue">${avg}</span></td><td><button class="btn btn-danger btn-sm" onclick="removeStudent(${i})">Remove</button></td></tr>`;
+  }).join('');
+}
+function analyzeEvents(){
+  const A=new Set((document.getElementById('l3-evA').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+  const B=new Set((document.getElementById('l3-evB').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+  const common=[...A].filter(x=>B.has(x));
+  const all=new Set([...A,...B]);
+  const onlyA=[...A].filter(x=>!B.has(x));
+  const onlyB=[...B].filter(x=>!A.has(x));
+  document.getElementById('l3-events').innerHTML=[
+    ['Event A participants',[...A],''],
+    ['Event B participants',[...B],''],
+    ['Common (A ∩ B)',common,'green'],
+    ['Only in A (A − B)',onlyA,'amber'],
+    ['Only in B (B − A)',onlyB,'amber'],
+    ['All participants (A ∪ B)',[...all],''],
+  ].map(([h,names,pc])=>`<div class="event-card"><h4>${h}</h4><div class="pill-set">${names.length?names.map(n=>`<span class="pill ${pc}">${n}</span>`).join(''):'<span style="color:var(--text3);font-size:11px;">–</span>'}</div></div>`).join('');
+}
+renderStudents();
+
+// ── LAB 4 ────────────────────────────────────────────────────────
+function bubbleSort(a){const r=[...a],n=r.length;for(let i=0;i<n;i++)for(let j=0;j<n-i-1;j++)if(r[j]>r[j+1]){let t=r[j];r[j]=r[j+1];r[j+1]=t;}return r;}
+function selectionSort(a){const r=[...a],n=r.length;for(let i=0;i<n;i++){let mi=i;for(let j=i+1;j<n;j++)if(r[j]<r[mi])mi=j;let t=r[i];r[i]=r[mi];r[mi]=t;}return r;}
+function linearSearch(a,t){for(let i=0;i<a.length;i++)if(a[i]===t)return i;return-1;}
+function binarySearch(a,t){let lo=0,hi=a.length-1;while(lo<=hi){let m=Math.floor((lo+hi)/2);if(a[m]===t)return m;else if(a[m]<t)lo=m+1;else hi=m-1;}return-1;}
+function makeViz(label,arr,hitIdx){
+  const max=Math.max(...arr);
+  const bars=arr.map((v,i)=>{
+    const pct=Math.round((v/max)*100);
+    const hl=i===hitIdx?'highlight':'';
+    return`<div class="sort-bar ${hl}" style="height:${pct}%"><span>${v}</span></div>`;
+  }).join('');
+  return`<div style="flex:1;min-width:180px;"><div style="font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:.06em;margin-bottom:6px;text-transform:uppercase;">${label}</div><div class="sort-viz">${bars}</div></div>`;
+}
+function runLab4(){
+  const ids=(document.getElementById('l4-ids').value||'').split(',').map(x=>parseInt(x.trim())).filter(x=>!isNaN(x));
+  if(!ids.length){document.getElementById('l4-out').innerHTML='<span class="t-red">⚠ Enter valid IDs.</span>';return;}
+  const algo=document.getElementById('l4-algo').value;
+  const sa=document.getElementById('l4-search').value;
+  const target=parseInt(document.getElementById('l4-target').value);
+  let bbl=null,sel=null;
+  if(algo==='bubble'||algo==='both')bbl=bubbleSort(ids);
+  if(algo==='selection'||algo==='both')sel=selectionSort(ids);
+  const sorted=bbl||sel;
+  let li=-1,bi=-1;
+  if(!isNaN(target)){
+    if(sa==='both'||sa==='linear')li=linearSearch(sorted,target);
+    if(sa==='both'||sa==='binary')bi=binarySearch(sorted,target);
+  }
+  let viz=makeViz('Original',ids,-1);
+  if(bbl)viz+=makeViz('Bubble Sort',bbl,!isNaN(target)?bbl.indexOf(target):-1);
+  if(sel&&algo==='both')viz+=makeViz('Selection Sort',sel,!isNaN(target)?sel.indexOf(target):-1);
+  document.getElementById('l4-viz').innerHTML=viz;
+  let html=`<span class="t-head">=== Sort & Search Results ===</span>
+<span class="t-key">Original IDs  : </span><span class="t-val">[${ids.join(', ')}]</span>`;
+  if(bbl)html+=`\n<span class="t-key">Bubble Sort   : </span><span class="t-green">[${bbl.join(', ')}]</span>`;
+  if(sel)html+=`\n<span class="t-key">Selection Sort: </span><span class="t-green">[${sel.join(', ')}]</span>`;
+  if(!isNaN(target)){
+    html+=`\n\n<span class="t-head">--- Search for ID ${target} ---</span>`;
+    if(sa==='both'||sa==='linear')html+=`\n<span class="t-key">Linear Search : </span>${li>=0?`<span class="t-green">Found at index ${li} ✓</span>`:'<span class="t-red">Not found ✗</span>'}`;
+    if(sa==='both'||sa==='binary')html+=`\n<span class="t-key">Binary Search : </span>${bi>=0?`<span class="t-green">Found at index ${bi} ✓</span>`:'<span class="t-red">Not found ✗</span>'}`;
+  }
+  document.getElementById('l4-out').innerHTML=html;
+}
+function clearLab4(){
+  document.getElementById('l4-out').innerHTML='<span class="t-placeholder">Enter IDs and click Sort & Search.</span>';
+  document.getElementById('l4-viz').innerHTML='';
+}
+
+// ── LAB 5 ────────────────────────────────────────────────────────
+function runLab5(){
+  const sname=(document.getElementById('l5-sname').value||'Student').trim();
+  const t=parseFloat(document.getElementById('l5-tuition').value)||0;
+  const h=parseFloat(document.getElementById('l5-hostel').value)||0;
+  const tr=parseFloat(document.getElementById('l5-transport').value)||0;
+  const sc=parseFloat(document.getElementById('l5-scholar').value)||0;
+  if(t<=0){showMsg('l5-msg','Enter a valid tuition fee.','err');return;}
+  const subtotal=t+h+tr;
+  const total=Math.max(0,subtotal-sc);
+  const rows=[
+    ['Tuition fee',t],
+    ...(h?[['Hostel fee',h]]:[]),
+    ...(tr?[['Transportation fee',tr]]:[]),
+    ...(sc?[['Scholarship deduction',-sc]]:[]),
+    ['Total fee payable',total],
+  ];
+  const out=document.getElementById('l5-out');
+  out.style.display='block';
+  out.innerHTML=`<div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;">Fee Statement — ${sname}</div><div>${rows.map(([k,v])=>`<div class="fee-row"><span>${k}</span><span>${v<0?'− '+fmtINR(-v):fmtINR(v)}</span></div>`).join('')}</div>`;
+}
+function clearFee(){
+  ['l5-sname','l5-hostel','l5-transport','l5-scholar'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('l5-tuition').value='50000';
+  document.getElementById('l5-out').style.display='none';
+}
+
+// ── LAB 6 ────────────────────────────────────────────────────────
+let fileRecords=[];
+function addFileRecord(){
+  const id=(document.getElementById('l6-id').value||'').trim();
+  const name=(document.getElementById('l6-name').value||'').trim();
+  const marks=parseInt(document.getElementById('l6-marks').value);
+  if(!id||!name){showMsg('l6-msg','ID and Name are required.','err');return;}
+  if(isNaN(marks)||marks<0||marks>100){showMsg('l6-msg','Marks must be 0–100.','err');return;}
+  fileRecords.push({id,name,marks});
+  document.getElementById('l6-id').value='';
+  document.getElementById('l6-name').value='';
+  document.getElementById('l6-marks').value='';
+  showMsg('l6-msg',`Record for ${name} written to file.`);
+  readFile();
+}
+function readFile(){
+  const out=document.getElementById('l6-file');
+  if(!fileRecords.length){out.innerHTML='<span class="t-placeholder">No records in file yet.</span>';return;}
+  out.innerHTML=`<span class="t-head">ID,Name,Marks</span>\n`+fileRecords.map(r=>`<span class="t-key">${r.id}</span>,<span class="t-val">${r.name}</span>,<span class="t-green">${r.marks}</span>`).join('\n');
+}
+function generateReport(){
+  if(!fileRecords.length){showMsg('l6-msg','No records to report.','err');return;}
+  const total=fileRecords.length;
+  const avg=(fileRecords.reduce((a,r)=>a+r.marks,0)/total).toFixed(1);
+  const top=fileRecords.reduce((a,r)=>r.marks>a.marks?r:a);
+  document.getElementById('l6-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total students</div><div class="stat-value">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Average marks</div><div class="stat-value">${avg}</div></div>
+    <div class="stat-card"><div class="stat-label">Top student</div><div class="stat-value sm">${top.name} <span style="color:var(--glow-green);font-size:13px;">(${top.marks})</span></div></div>`;
+  document.getElementById('l6-tbody').innerHTML=fileRecords.map(r=>{const{g,cls}=gradeFor(r.marks);return`<tr><td style="font-family:var(--mono)">${r.id}</td><td style="color:var(--text);font-weight:500">${r.name}</td><td style="font-family:var(--mono)">${r.marks}</td><td><span class="badge ${cls}">${g}</span></td></tr>`;}).join('');
+  document.getElementById('l6-report').style.display='block';
+}
+function clearFile(){
+  fileRecords=[];
+  document.getElementById('l6-file').innerHTML='<span class="t-placeholder">Click "Write to File" to add records.</span>';
+  document.getElementById('l6-report').style.display='none';
+}
+
+// ── LAB 7 ────────────────────────────────────────────────────────
+let vDir={Student1:{files:['report.docx','notes.txt']},Student2:{files:['code.py','readme.txt']},EmptyFolder:{files:[]}};
+function populateFolderSel(){
+  const s=document.getElementById('l7-file-folder');
+  s.innerHTML=Object.keys(vDir).map(k=>`<option value="${k}">${k}</option>`).join('');
+}
+populateFolderSel();
+function addFolder(){
+  const n=(document.getElementById('l7-folder').value||'').trim();
+  if(!n){showMsg('l7-msg','Folder name required.','err');return;}
+  if(vDir[n]){showMsg('l7-msg','Folder already exists.','err');return;}
+  vDir[n]={files:[]};
+  document.getElementById('l7-folder').value='';
+  populateFolderSel();showMsg('l7-msg',`Folder "${n}" created.`);
+}
+function addFile(){
+  const folder=document.getElementById('l7-file-folder').value;
+  const fname=(document.getElementById('l7-fname').value||'').trim();
+  if(!fname){showMsg('l7-msg','File name required.','err');return;}
+  if(vDir[folder].files.includes(fname)){showMsg('l7-msg','File already exists.','err');return;}
+  vDir[folder].files.push(fname);
+  document.getElementById('l7-fname').value='';
+  showMsg('l7-msg',`"${fname}" added to ${folder}.`);
+}
+function resetDir(){
+  vDir={Student1:{files:['report.docx','notes.txt']},Student2:{files:['code.py','readme.txt']},EmptyFolder:{files:[]}};
+  populateFolderSel();
+  document.getElementById('l7-out').innerHTML='<span class="t-placeholder">Add folders/files then click Scan Directory.</span>';
+}
+function fclass(f){const e=f.split('.').pop().toLowerCase();if(e==='py')return't-py';if(['txt','csv','md'].includes(e))return't-txt';return't-doc';}
+function runLab7(){
+  let html=`<span class="t-ok">Scanning directory: Projects/</span>\n\n<span class="t-folder">Projects/</span>\n`;
+  let errs=[];
+  for(const[folder,data]of Object.entries(vDir)){
+    html+=`    <span class="t-folder">${folder}/</span>\n`;
+    if(!data.files.length){errs.push(folder);}
+    else{data.files.forEach(f=>{html+=`        <span class="${fclass(f)}">${f}</span>\n`;});}
+  }
+  if(errs.length){html+='\n';errs.forEach(f=>{html+=`<span class="t-err">Custom Error: Empty folder detected: Projects/${f}</span>\n`;});}
+  document.getElementById('l7-out').innerHTML=html;
+}
+
+// ── LAB 8 ────────────────────────────────────────────────────────
+let perfData=[];
+function addPerf(){
+  const name=(document.getElementById('l8-name').value||'').trim();
+  const math=parseFloat(document.getElementById('l8-math').value);
+  const sci=parseFloat(document.getElementById('l8-sci').value);
+  const eng=parseFloat(document.getElementById('l8-eng').value);
+  if(!name){showMsg('l8-msg','Name required.','err');return;}
+  if([math,sci,eng].some(v=>isNaN(v)||v<0||v>100)){showMsg('l8-msg','All scores must be 0–100.','err');return;}
+  perfData.push({name,Math:math,Science:sci,English:eng});
+  ['l8-name','l8-math','l8-sci','l8-eng'].forEach(id=>document.getElementById(id).value='');
+  renderPerfTable();showMsg('l8-msg',`${name} added.`);
+}
+function resetPerf(){
+  perfData=[];renderPerfTable();
+  ['l8-stats-wrap','l8-chart-wrap','l8-top-wrap'].forEach(id=>document.getElementById(id).style.display='none');
+}
+function loadSamplePerf(){
+  perfData=[
+    {name:'Arjun',Math:78,Science:82,English:74},
+    {name:'Priya',Math:92,Science:88,English:95},
+    {name:'Rahul',Math:65,Science:70,English:68},
+    {name:'Anita',Math:88,Science:95,English:85},
+    {name:'Meera',Math:75,Science:78,English:90},
+  ];
+  renderPerfTable();showMsg('l8-msg','Sample data loaded.');
+}
+function renderPerfTable(){
+  const tb=document.getElementById('l8-tbody');
+  if(!perfData.length){tb.innerHTML='<tr><td colspan="6" style="color:var(--text3);text-align:center;padding:20px;">No data yet. Add students or load sample data.</td></tr>';return;}
+  tb.innerHTML=perfData.map((r,i)=>{
+    const avg=((r.Math+r.Science+r.English)/3).toFixed(1);
+    const{g,cls}=gradeFor(parseFloat(avg));
+    return`<tr><td style="color:var(--text);font-weight:500">${r.name}</td><td style="font-family:var(--mono)">${r.Math}</td><td style="font-family:var(--mono)">${r.Science}</td><td style="font-family:var(--mono)">${r.English}</td><td><span class="badge ${cls}">${avg}</span></td><td><button class="btn btn-danger btn-sm" onclick="perfData.splice(${i},1);renderPerfTable()">✕</button></td></tr>`;
+  }).join('');
+}
+function analyzePerf(){
+  if(!perfData.length){showMsg('l8-msg','Add at least one student.','err');return;}
+  const subs=['Math','Science','English'];
+  const colors=['#4f7cff','#00e5a0','#00d4ff'];
+  const allAvgs=perfData.map(r=>(r.Math+r.Science+r.English)/3);
+  const overallMean=mean(allAvgs).toFixed(1);
+  const topStudent=perfData[allAvgs.indexOf(Math.max(...allAvgs))];
+  const means=subs.map(s=>mean(perfData.map(r=>r[s])));
+  const stds=subs.map(s=>std(perfData.map(r=>r[s])));
+  const meds=subs.map(s=>median(perfData.map(r=>r[s])));
+  const topSubs=subs.map(s=>perfData.reduce((a,r)=>r[s]>a[s]?r:a));
+
+  document.getElementById('l8-stats-wrap').style.display='';
+  document.getElementById('l8-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Students</div><div class="stat-value">${perfData.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Overall mean</div><div class="stat-value">${overallMean}</div></div>
+    <div class="stat-card"><div class="stat-label">Top student</div><div class="stat-value sm">${topStudent.name}</div></div>
+    <div class="stat-card"><div class="stat-label">Subjects</div><div class="stat-value">3</div></div>`;
+
+  document.getElementById('l8-chart-wrap').style.display='';
+  document.getElementById('l8-chart').innerHTML=subs.map((s,i)=>`
+    <div class="bar-row">
+      <span class="bar-label">${s}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${means[i].toFixed(0)}%;background:linear-gradient(90deg,${colors[i]},${colors[i]}aa);"></div></div>
+      <span class="bar-val">${means[i].toFixed(1)}</span>
+    </div>`).join('');
+
+  document.getElementById('l8-top-wrap').style.display='';
+  document.getElementById('l8-top').innerHTML=`
+  <div class="tbl-wrap" style="margin-bottom:14px;">
+    <table><thead><tr><th>Subject</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Top performer</th></tr></thead>
+    <tbody>${subs.map((s,i)=>`<tr><td>${s}</td><td style="font-family:var(--mono)">${means[i].toFixed(1)}</td><td style="font-family:var(--mono)">${meds[i].toFixed(1)}</td><td style="font-family:var(--mono)">${stds[i].toFixed(1)}</td><td><span class="badge badge-green">${topSubs[i].name} (${topSubs[i][s]})</span></td></tr>`).join('')}</tbody>
+    </table>
+  </div>
+  <div class="tbl-wrap">
+    <table><thead><tr><th>Name</th><th>Math</th><th>Science</th><th>English</th><th>Average</th><th>Grade</th></tr></thead>
+    <tbody>${perfData.map(r=>{const avg=((r.Math+r.Science+r.English)/3).toFixed(1);const{g,cls}=gradeFor(parseFloat(avg));return`<tr><td style="color:var(--text);font-weight:500">${r.name}</td><td style="font-family:var(--mono)">${r.Math}</td><td style="font-family:var(--mono)">${r.Science}</td><td style="font-family:var(--mono)">${r.English}</td><td style="font-family:var(--mono)">${avg}</td><td><span class="badge ${cls}">${g}</span></td></tr>`;}).join('')}</tbody>
+    </table>
+  </div>`;
+}
+</script>
+</body>
+</html>
